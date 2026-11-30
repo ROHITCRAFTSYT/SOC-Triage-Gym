@@ -28,3 +28,6 @@ python
 .coverage.*
 coverage.xml
 htmlcov/
+
+# Local third-party tool artifacts (not part of the project)
+.freebuff/
