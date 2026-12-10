@@ -18,8 +18,8 @@ openenv-core>=0.2.0
 cryptography>=50.0.2
 # fastmcp >=3.2.0 fixes SSRF & Path Traversal (Critical), OAuth Confused Deputy (High),
 # and Command Injection via Gemini CLI (Moderate); >=3.4.10 fixes post-transform
-# component authorization being skipped on direct calls (Moderate). Capped below 4:
-# openenv-core is built against the fastmcp 3 API.
+# component authorization being skipped on direct calls (Moderate). Capped below 5:
+# fastmcp 4 runs with openenv-core in CI; 5 is untested.
 fastmcp>=3.4.10,<5
 # mcp >=1.28.1 (pulled in by fastmcp) fixes cross-client task access in the
 # experimental task handlers (High), missing authenticated-principal checks on the

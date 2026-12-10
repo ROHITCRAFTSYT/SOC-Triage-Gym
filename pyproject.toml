@@ -28,8 +28,7 @@ dependencies = [
     "httpx>=0.27.0",
     "python-multipart>=0.0.32",
     "openenv-core>=0.2.0",
-    # Capped below 4 / 2: openenv-core is built against the fastmcp 3 API, and
-    # fastmcp 3 itself requires mcp<2.
+    # Capped below 5 / 3: fastmcp 4 runs with openenv-core in CI; 5 is untested.
     "fastmcp>=3.4.10,<5",
     # Transitive floors carried for security fixes (see server/requirements.txt):
     # mcp via fastmcp, pillow via openenv-core -> gradio.
