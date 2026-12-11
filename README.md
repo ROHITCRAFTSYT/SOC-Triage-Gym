@@ -300,29 +300,35 @@ The script autogenerates a model card from `training_summary.json` (training con
 
 Reference policies on every task: mean ± std task score over 5 seeds. Produced by [`benchmark.py`](benchmark.py) and committed in [`benchmarks/results.md`](benchmarks/results.md). CI fails if this table no longer matches the code.
 
-| Task | `submit` | `random` | `heuristic` | `oracle` |
-|---|---:|---:|---:|---:|
-| `phishing` | 0.001 ± 0.000 | 0.116 ± 0.083 | 0.673 ± 0.267 | 0.880 ± 0.098 |
-| `ransomware` | 0.001 ± 0.000 | 0.198 ± 0.261 | 0.760 ± 0.196 | 0.880 ± 0.098 |
-| `cloud_compromise` | 0.001 ± 0.000 | 0.238 ± 0.314 | 0.705 ± 0.159 | 0.940 ± 0.049 |
-| `lateral_movement` | 0.001 ± 0.000 | 0.051 ± 0.065 | 0.710 ± 0.000 | 0.750 ± 0.000 |
-| `queue_management` | 0.001 ± 0.000 | 0.027 ± 0.038 | 0.885 ± 0.000 | 0.920 ± 0.004 |
-| `insider_threat` | 0.001 ± 0.000 | 0.032 ± 0.035 | 0.782 ± 0.000 | 0.897 ± 0.006 |
-| `apt_campaign` | 0.001 ± 0.000 | 0.002 ± 0.002 | 0.640 ± 0.005 | 0.800 ± 0.000 |
-| `team_phishing_escalation` | 0.001 ± 0.000 | 0.001 ± 0.000 | 0.999 ± 0.000 | n/a |
-| `team_lateral_team` | 0.001 ± 0.000 | 0.001 ± 0.000 | 0.800 ± 0.000 | n/a |
-| **Mean over tasks** | **0.001** | **0.074** | **0.773** | **0.867** |
+| Task | `submit` | `random` | `severity` | `keyword` | `heuristic` | `evidence` | `oracle` | `team_oracle` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `phishing` | 0.001 ± 0.000 | 0.290 ± 0.241 | 0.210 ± 0.120 | 0.151 ± 0.232 | 0.567 ± 0.116 | 0.713 ± 0.201 | 0.999 ± 0.000 | n/a |
+| `ransomware` | 0.001 ± 0.000 | 0.103 ± 0.142 | 0.180 ± 0.112 | 0.240 ± 0.073 | 0.575 ± 0.134 | 0.818 ± 0.012 | 0.999 ± 0.000 | n/a |
+| `cloud_compromise` | 0.001 ± 0.000 | 0.238 ± 0.314 | 0.560 ± 0.196 | 0.560 ± 0.196 | 0.705 ± 0.159 | 0.660 ± 0.196 | 0.940 ± 0.049 | n/a |
+| `lateral_movement` | 0.001 ± 0.000 | 0.010 ± 0.018 | 0.169 ± 0.063 | 0.138 ± 0.045 | 0.169 ± 0.045 | 0.418 ± 0.043 | 0.680 ± 0.081 | n/a |
+| `queue_management` | 0.001 ± 0.000 | 0.003 ± 0.004 | 0.302 ± 0.103 | 0.218 ± 0.053 | 0.146 ± 0.017 | 0.516 ± 0.112 | 0.829 ± 0.025 | n/a |
+| `insider_threat` | 0.001 ± 0.000 | 0.036 ± 0.024 | 0.333 ± 0.069 | 0.169 ± 0.056 | 0.132 ± 0.019 | 0.577 ± 0.031 | 0.818 ± 0.024 | n/a |
+| `apt_campaign` | 0.001 ± 0.000 | 0.002 ± 0.002 | 0.633 ± 0.001 | 0.396 ± 0.011 | 0.640 ± 0.005 | 0.486 ± 0.009 | 0.800 ± 0.000 | n/a |
+| `team_phishing_escalation` | 0.001 ± 0.000 | 0.001 ± 0.000 | 0.001 ± 0.000 | 0.171 ± 0.339 | 0.417 ± 0.460 | 0.820 ± 0.340 | n/a | 0.999 ± 0.000 |
+| `team_lateral_team` | 0.001 ± 0.000 | 0.001 ± 0.000 | 0.001 ± 0.000 | 0.001 ± 0.000 | 0.186 ± 0.139 | 0.707 ± 0.130 | n/a | 0.997 ± 0.002 |
+| **Mean over tasks** | **0.001** | **0.076** | **0.266** | **0.227** | **0.393** | **0.635** | **0.867** | **0.998** |
 
 Task score in [0.001, 0.999], mean ± population std over seeds 42, 123, 256, 789, 1024. Determinism: PASS (2 repeats per cell).
+
+Scores on the seven rebuilt tasks are not comparable with releases before the label-leak fix ([docs/LEAKAGE.md](docs/LEAKAGE.md)). On those tasks a quarter of the score is the [process score](docs/PROCESS_SCORING.md): was each verdict backed by evidence checked before it. `cloud_compromise` and `apt_campaign` are frozen and scored as before.
 
 | Agent | What it is |
 |---|---|
 | `submit` | Submits immediately. The zero-effort floor; must score ~0 or the grader is paying for inaction. |
 | `random` | Uniform over role-valid actions with parameters drawn from the observation (seeded). |
-| `heuristic` | Observation-only rules: [`baseline_agent.py`](baseline_agent.py) solo, `train_grpo.oracle_action` in team mode. |
-| `oracle` | **Privileged**: reads ground truth and plays the grader checklist within 75% of the step budget. It is a reference ceiling, not a competitor, and is solo-only. |
+| `severity` | Card-only shortcut: high or critical means attack. Never investigates ([`shortcuts.py`](shortcuts.py)). |
+| `keyword` | Card-only shortcut: a frozen cue lexicon over title, description and log snippet. Never investigates. |
+| `heuristic` | Observation-only rules: [`baseline_agent.py`](baseline_agent.py) solo, `train_grpo.oracle_action` (severity-driven) in team mode. |
+| `evidence` | **Fair baseline**: queries logs, looks up users and intel, then decides from what it found. Never reads labels, rewards or result messages; a test inverts every label and checks its actions don't change ([`evidence_baseline.py`](evidence_baseline.py)). |
+| `oracle` | **Privileged**: reads ground truth. On rebuilt tasks it checks each alert's deciding evidence before classifying; on frozen tasks it plays its original plan. A reference ceiling, solo only. |
+| `team_oracle` | **Privileged**: ground-truth play for all three team roles. Team tasks only. |
 
-To add your agent, implement `reset(task_id, seed, mode, config)` and `act(obs) -> action dict` (see [`baselines.py`](baselines.py)), register it in `AGENTS`, and run `python benchmark.py --agents yours,heuristic,oracle`.
+To add your agent, implement `reset(task_id, seed, mode, config)` and `act(obs) -> action dict` (see [`baselines.py`](baselines.py)), register it in `AGENTS`, and run `python benchmark.py --agents yours,evidence,oracle`.
 
 ---
 
