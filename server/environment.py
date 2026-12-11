@@ -15,6 +15,7 @@ import uuid
 
 from data.mitre_attack import is_valid_technique
 from graders import GRADER_REGISTRY
+from graders import process as process_scoring
 from graders.team_grader import compute_team_metrics
 from models import (
     ActionType,
@@ -119,6 +120,9 @@ class SOCEnvironment:
         self._task_id: str | None = None
         self._episode_id: str | None = None
         self._action_history: list[str] = []
+        # Ordered evidence trail for process scoring (graders/process.py).
+        # Server-side only: it is not part of the observation.
+        self._evidence_trail: list[process_scoring.EvidenceEvent] = []
         # Multi-agent state
         self._mode: EpisodeMode = EpisodeMode.TIER1_SOLO
         self._phase: EpisodePhase | None = None
@@ -181,6 +185,7 @@ class SOCEnvironment:
         self._task_id = task_id
         self._episode_id = str(uuid.uuid4())[:8]
         self._action_history = []
+        self._evidence_trail = []
         self._tickets = []
         self._ticket_seq = 0
         self._containment_results = []
@@ -324,12 +329,13 @@ class SOCEnvironment:
         grader_cls = GRADER_REGISTRY.get(self._task_id)
         if grader_cls is None:
             return 0.0
-        return grader_cls().grade(
+        outcome = grader_cls().grade(
             config=self._config,
             investigations=self._investigations,
             steps_used=self._step,
             max_steps=self._config.max_steps,
         )
+        return self._blend_process(outcome)[0]
 
     def grade_with_breakdown(self) -> tuple:
         """Run grader and return (score, breakdown_dict, feedback_str)."""
@@ -338,12 +344,23 @@ class SOCEnvironment:
         grader_cls = GRADER_REGISTRY.get(self._task_id)
         if grader_cls is None:
             return 0.0, {}, "No grader registered."
-        return grader_cls().grade_with_breakdown(
+        outcome, breakdown, feedback = grader_cls().grade_with_breakdown(
             config=self._config,
             investigations=self._investigations,
             steps_used=self._step,
             max_steps=self._config.max_steps,
         )
+        score, process_breakdown = self._blend_process(outcome)
+        if process_breakdown:
+            breakdown = {**breakdown, **process_breakdown, "total": round(score, 4)}
+        return score, breakdown, feedback
+
+    def _blend_process(self, outcome: float) -> tuple[float, dict]:
+        """Blend the evidence-process score into ``outcome`` (rebuilt tasks only)."""
+        return process_scoring.blend(self._task_id, outcome, self._config, self._evidence_trail)
+
+    def _record(self, kind: str, alert_id: str | None, value: str) -> None:
+        self._evidence_trail.append(process_scoring.EvidenceEvent(self._step, kind, alert_id, value))
 
     def state(self) -> EnvironmentState:
         """Return current episode state metadata."""
@@ -442,6 +459,7 @@ class SOCEnvironment:
                 steps_used=self._step,
                 max_steps=_TEAM_MAX_STEPS,
             )
+            individual_score = self._blend_process(individual_score)[0]
 
         # Team shaped score
         team_score, _, _ = compute_team_metrics(self._config, self._investigations)
@@ -578,6 +596,7 @@ class SOCEnvironment:
             return {"reward": -0.03, "message": "No active investigation found."}
         result, reward, message = enrich_indicator(self._config, inv, action.indicator, action.indicator_type)
         inv.enriched_indicators[action.indicator] = result
+        self._record(process_scoring.INTEL, alert_id, action.indicator)
         inv.reward_breakdown[f"enrich_{action.indicator[:20]}"] = reward
         inv.evidence_timeline.append(f"Step {self._step}: Enriched {action.indicator_type.value} '{action.indicator}'")
         return {"reward": reward, "enrichment_results": [result], "message": message}
@@ -595,6 +614,7 @@ class SOCEnvironment:
             self._config, inv, action.log_source, alert_id, action.time_window_hours or 24
         )
         inv.queried_sources[action.log_source.value] = entries
+        self._record(process_scoring.LOGS, alert_id, action.log_source.value)
         inv.reward_breakdown[f"query_{action.log_source.value}_{alert_id[:8]}"] = reward
         inv.evidence_timeline.append(
             f"Step {self._step}: Queried {action.log_source.value} for {alert_id} — {len(entries)} entries"
@@ -608,6 +628,7 @@ class SOCEnvironment:
             self._config, self._investigations, action.alert_id_a, action.alert_id_b
         )
         if event:
+            self._record(process_scoring.CORRELATE, action.alert_id_a, action.alert_id_b)
             for aid in [action.alert_id_a, action.alert_id_b]:
                 inv = self._investigations.get(aid)
                 if inv:
@@ -628,6 +649,7 @@ class SOCEnvironment:
         asset, reward, message = lookup_asset(self._config, inv, action.hostname)
         if asset:
             inv.assets_looked_up[action.hostname] = asset
+            self._record(process_scoring.ASSET, None, action.hostname)
             inv.evidence_timeline.append(f"Step {self._step}: Looked up asset '{action.hostname}'")
         return {"reward": reward, "asset_info": asset, "message": message}
 
@@ -640,6 +662,7 @@ class SOCEnvironment:
         user, reward, message = lookup_user(self._config, inv, action.username)
         if user:
             inv.users_looked_up[action.username] = user
+            self._record(process_scoring.USER, None, action.username)
             inv.evidence_timeline.append(f"Step {self._step}: Looked up user '{action.username}'")
         return {"reward": reward, "user_info": user, "message": message}
 
@@ -667,6 +690,11 @@ class SOCEnvironment:
             else:
                 reward = -0.20
                 message = f"Classified {action.alert_id} as {action.classification.value}. [Check your evidence]"
+            if self._task_id in process_scoring.PROCESS_SCORED_TASKS:
+                # The verdict text told a text-only agent the label: guess,
+                # read "[Check your evidence]", flip. Rebuilt tasks say nothing.
+                message = f"Classified {action.alert_id} as {action.classification.value}. Recorded."
+        self._record(process_scoring.VERDICT, action.alert_id, action.classification.value)
         inv.classification = action.classification
         inv.classification_confidence = action.confidence or 0.8
         inv.reward_breakdown[f"classify_{action.alert_id[:8]}"] = reward
@@ -834,6 +862,7 @@ class SOCEnvironment:
             steps_used=self._step,
             max_steps=self._config.max_steps,
         )
+        raw_score = self._blend_process(raw_score)[0]
         final_reward = max(0.001, min(0.999, raw_score * self._efficiency_multiplier()))
         self._done = True
         self._cumulative_reward += final_reward
