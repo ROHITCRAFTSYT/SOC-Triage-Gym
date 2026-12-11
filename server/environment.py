@@ -142,7 +142,14 @@ class SOCEnvironment:
     # Public API
     # ------------------------------------------------------------------
 
-    def reset(self, task_id: str, seed: int = 42, mode: EpisodeMode | str = EpisodeMode.TIER1_SOLO) -> SOCObservation:
+    def reset(
+        self,
+        task_id: str,
+        seed: int = 42,
+        mode: EpisodeMode | str = EpisodeMode.TIER1_SOLO,
+        *,
+        config: ScenarioConfig | None = None,
+    ) -> SOCObservation:
         """
         Start a new episode.
 
@@ -151,6 +158,10 @@ class SOCEnvironment:
                      "insider_threat". Team: "team_phishing_escalation"|"team_lateral_team".
             seed: RNG seed for deterministic scenario generation.
             mode: "tier1_solo" (backward compat) or "team".
+            config: Python-only, not exposed over HTTP. Play this prebuilt
+                scenario instead of generating one (the hidden test set uses
+                it). Its ``task_id`` must equal ``task_id`` so the task's
+                grader applies.
         """
         # Validate before touching any state so a bad call leaves the previous
         # episode intact. bool is an int subclass; reject it explicitly.
@@ -162,7 +173,11 @@ class SOCEnvironment:
             new_mode = EpisodeMode(mode)
         except ValueError:
             raise ValueError(f"Unknown mode '{mode}'. Valid: {[m.value for m in EpisodeMode]}") from None
-        if task_id == "red_team_generated":
+        if config is not None:
+            if config.task_id != task_id:
+                raise ValueError(f"config is for task {config.task_id!r}, not {task_id!r}")
+            self._config = config.model_copy(deep=True)
+        elif task_id == "red_team_generated":
             if self._generated_scenario is None:
                 raise ValueError("No generated scenario loaded. Call /generate_scenario first.")
             self._config = self._generated_scenario.model_copy(deep=True)
