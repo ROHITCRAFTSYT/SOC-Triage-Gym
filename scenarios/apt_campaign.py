@@ -21,9 +21,9 @@ from __future__ import annotations
 
 from models import GroundTruth, ScenarioConfig
 from scenarios.base import BaseScenario
-from scenarios.insider_threat import InsiderThreatScenario
-from scenarios.lateral_movement import LateralMovementScenario
-from scenarios.phishing import PhishingScenario
+from scenarios.v1.insider_threat import InsiderThreatScenario
+from scenarios.v1.lateral_movement import LateralMovementScenario
+from scenarios.v1.phishing import PhishingScenario
 
 
 class APTCampaignScenario(BaseScenario):
