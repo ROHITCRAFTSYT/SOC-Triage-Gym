@@ -67,7 +67,11 @@ def test_single_alert_tasks_reach_full_score_with_ground_truth(task_id):
         # Grader score before submit: every component must be fully achievable.
         score, breakdown, feedback = env.grade_with_breakdown()
         assert score >= 0.99, (task_id, seed, breakdown, feedback)
-        assert all(v == 1.0 for v in breakdown.values()), (task_id, seed, breakdown)
+        # process_* entries are diagnostics (counts); "outcome" and "total" are
+        # aggregates (clamped to 0.999). "process" itself is a component.
+        aggregates = {"outcome", "total"}
+        components = {k: v for k, v in breakdown.items() if not k.startswith("process_") and k not in aggregates}
+        assert all(v == 1.0 for v in components.values()), (task_id, seed, breakdown)
         obs = env.step(SOCAction(action_type="submit_investigation"))
         assert obs.done
         assert obs.task_score is not None, obs.message

@@ -5,11 +5,17 @@
     "severity",
     "keyword",
     "heuristic",
+    "evidence",
     "oracle",
     "team_oracle"
   ],
   "cells": {
     "apt_campaign": {
+      "evidence": {
+        "mean": 0.486,
+        "n": 5,
+        "std": 0.0095
+      },
       "heuristic": {
         "mean": 0.6401,
         "n": 5,
@@ -42,6 +48,11 @@
       }
     },
     "cloud_compromise": {
+      "evidence": {
+        "mean": 0.66,
+        "n": 5,
+        "std": 0.196
+      },
       "heuristic": {
         "mean": 0.705,
         "n": 5,
@@ -74,30 +85,35 @@
       }
     },
     "insider_threat": {
-      "heuristic": {
-        "mean": 0.1754,
+      "evidence": {
+        "mean": 0.5767,
         "n": 5,
-        "std": 0.0254
+        "std": 0.031
+      },
+      "heuristic": {
+        "mean": 0.1316,
+        "n": 5,
+        "std": 0.0191
       },
       "keyword": {
-        "mean": 0.2259,
+        "mean": 0.1694,
         "n": 5,
-        "std": 0.0752
+        "std": 0.0564
       },
       "oracle": {
-        "mean": 0.8515,
+        "mean": 0.8182,
         "n": 5,
-        "std": 0.0256
+        "std": 0.024
       },
       "random": {
-        "mean": 0.0487,
+        "mean": 0.0365,
         "n": 5,
-        "std": 0.0314
+        "std": 0.0236
       },
       "severity": {
-        "mean": 0.4443,
+        "mean": 0.3332,
         "n": 5,
-        "std": 0.0915
+        "std": 0.0687
       },
       "submit": {
         "mean": 0.001,
@@ -106,30 +122,35 @@
       }
     },
     "lateral_movement": {
-      "heuristic": {
-        "mean": 0.1345,
+      "evidence": {
+        "mean": 0.4182,
         "n": 5,
-        "std": 0.052
+        "std": 0.0435
+      },
+      "heuristic": {
+        "mean": 0.1686,
+        "n": 5,
+        "std": 0.0455
       },
       "keyword": {
-        "mean": 0.1839,
+        "mean": 0.1379,
         "n": 5,
-        "std": 0.0605
+        "std": 0.0453
       },
       "oracle": {
-        "mean": 0.7138,
+        "mean": 0.6804,
         "n": 5,
-        "std": 0.0639
+        "std": 0.0811
       },
       "random": {
-        "mean": 0.0058,
+        "mean": 0.0099,
         "n": 5,
-        "std": 0.0096
+        "std": 0.0177
       },
       "severity": {
-        "mean": 0.2249,
+        "mean": 0.1687,
         "n": 5,
-        "std": 0.0842
+        "std": 0.0631
       },
       "submit": {
         "mean": 0.001,
@@ -138,15 +159,20 @@
       }
     },
     "phishing": {
-      "heuristic": {
-        "mean": 0.4897,
+      "evidence": {
+        "mean": 0.7133,
         "n": 5,
-        "std": 0.1594
+        "std": 0.2009
+      },
+      "heuristic": {
+        "mean": 0.567,
+        "n": 5,
+        "std": 0.1156
       },
       "keyword": {
-        "mean": 0.2006,
+        "mean": 0.1506,
         "n": 5,
-        "std": 0.3095
+        "std": 0.232
       },
       "oracle": {
         "mean": 0.999,
@@ -154,14 +180,14 @@
         "std": 0.0
       },
       "random": {
-        "mean": 0.2489,
+        "mean": 0.2905,
         "n": 5,
-        "std": 0.2319
+        "std": 0.2415
       },
       "severity": {
-        "mean": 0.2802,
+        "mean": 0.2102,
         "n": 5,
-        "std": 0.1597
+        "std": 0.1197
       },
       "submit": {
         "mean": 0.001,
@@ -170,30 +196,35 @@
       }
     },
     "queue_management": {
-      "heuristic": {
-        "mean": 0.1767,
+      "evidence": {
+        "mean": 0.5162,
         "n": 5,
-        "std": 0.0267
+        "std": 0.1123
+      },
+      "heuristic": {
+        "mean": 0.1465,
+        "n": 5,
+        "std": 0.0166
       },
       "keyword": {
-        "mean": 0.2911,
+        "mean": 0.2183,
         "n": 5,
-        "std": 0.0702
+        "std": 0.0527
       },
       "oracle": {
-        "mean": 0.8705,
+        "mean": 0.8291,
         "n": 5,
-        "std": 0.0118
+        "std": 0.0255
       },
       "random": {
-        "mean": 0.0041,
+        "mean": 0.0032,
         "n": 5,
-        "std": 0.0052
+        "std": 0.0038
       },
       "severity": {
-        "mean": 0.4024,
+        "mean": 0.3018,
         "n": 5,
-        "std": 0.1373
+        "std": 0.103
       },
       "submit": {
         "mean": 0.001,
@@ -202,15 +233,20 @@
       }
     },
     "ransomware": {
-      "heuristic": {
-        "mean": 0.4667,
+      "evidence": {
+        "mean": 0.8183,
         "n": 5,
-        "std": 0.1789
+        "std": 0.0122
+      },
+      "heuristic": {
+        "mean": 0.575,
+        "n": 5,
+        "std": 0.1342
       },
       "keyword": {
-        "mean": 0.32,
+        "mean": 0.24,
         "n": 5,
-        "std": 0.098
+        "std": 0.0735
       },
       "oracle": {
         "mean": 0.999,
@@ -218,14 +254,14 @@
         "std": 0.0
       },
       "random": {
-        "mean": 0.0806,
+        "mean": 0.1031,
         "n": 5,
-        "std": 0.0975
+        "std": 0.142
       },
       "severity": {
-        "mean": 0.2402,
+        "mean": 0.1802,
         "n": 5,
-        "std": 0.1493
+        "std": 0.1119
       },
       "submit": {
         "mean": 0.001,
@@ -234,10 +270,15 @@
       }
     },
     "team_lateral_team": {
-      "heuristic": {
-        "mean": 0.166,
+      "evidence": {
+        "mean": 0.7074,
         "n": 5,
-        "std": 0.1464
+        "std": 0.1297
+      },
+      "heuristic": {
+        "mean": 0.1864,
+        "n": 5,
+        "std": 0.1385
       },
       "keyword": {
         "mean": 0.001,
@@ -260,21 +301,26 @@
         "std": 0.0
       },
       "team_oracle": {
-        "mean": 0.999,
+        "mean": 0.9971,
         "n": 5,
-        "std": 0.0
+        "std": 0.0023
       }
     },
     "team_phishing_escalation": {
-      "heuristic": {
-        "mean": 0.4002,
+      "evidence": {
+        "mean": 0.8197,
         "n": 5,
-        "std": 0.4889
+        "std": 0.3396
+      },
+      "heuristic": {
+        "mean": 0.4168,
+        "n": 5,
+        "std": 0.4598
       },
       "keyword": {
-        "mean": 0.2006,
+        "mean": 0.1707,
         "n": 5,
-        "std": 0.3992
+        "std": 0.3394
       },
       "random": {
         "mean": 0.001,
@@ -301,13 +347,14 @@
   "determinism_failures": [],
   "deterministic": true,
   "overall": {
-    "heuristic": 0.3727,
-    "keyword": 0.2644,
-    "oracle": 0.8819,
-    "random": 0.0701,
-    "severity": 0.3097,
+    "evidence": 0.6351,
+    "heuristic": 0.393,
+    "keyword": 0.2271,
+    "oracle": 0.8665,
+    "random": 0.0762,
+    "severity": 0.2655,
     "submit": 0.001,
-    "team_oracle": 0.999
+    "team_oracle": 0.998
   },
   "repeat": 2,
   "seeds": [

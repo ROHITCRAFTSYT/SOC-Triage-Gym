@@ -279,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tasks", default=",".join(SOLO_TASKS + TEAM_TASKS))
     parser.add_argument("--seeds", default="42,123,256,789,1024", help="Comma list; ranges like 100-119 allowed")
     args = parser.parse_args(argv)
-    agents = ("severity", "keyword", "oracle")
+    agents = ("severity", "keyword", "evidence", "oracle")
     report = leakage_report(args.tasks.split(","), parse_seeds(args.seeds), agents)
     print(render(report, agents))
     return 0

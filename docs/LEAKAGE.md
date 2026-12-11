@@ -26,6 +26,10 @@ python shortcuts.py --seeds 100-119
 
 ## Before and after
 
+These tables predate [process scoring](PROCESS_SCORING.md), which now takes a
+quarter of the score on the rebuilt tasks; current numbers are in the README
+leaderboard and `python shortcuts.py`.
+
 Each cell shows task score / label accuracy / precision of the probe's attack
 calls. Before: seeds 42, 123, 256, 789, 1024 on `main`. After: seeds 100 to 119.
 
