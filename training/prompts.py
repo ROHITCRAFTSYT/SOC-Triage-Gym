@@ -75,6 +75,22 @@ Example: {{"action_type": "review_decision", "ticket_id": "TKT-EP0001", "alert_i
 
 ROLE_SYSTEM_PROMPTS: dict[str, str] = {"tier1": _TIER1, "tier2": _TIER2, "manager": _MANAGER}
 
+# Solo mode (one analyst does everything, then submits). Used by the model
+# benchmark (model_benchmark.py), not by GRPO training, so it has no
+# 512-token budget; it is still kept short.
+SOLO_SYSTEM_PROMPT = f"""You are a SOC analyst working an alert queue alone.
+Per alert: gather evidence first (query_logs, check_user, check_asset, enrich_indicator), read it, then classify_alert. For true positives also map_technique and recommend_action. Link alerts from one attack with correlate_alerts. When every alert is classified: submit_investigation.
+The alert card's severity and title do not tell you the verdict; the evidence does. Indicators are listed as kind=value: pass only the value, e.g. "indicator": "10.0.0.5", "indicator_type": "ip". A hostname is not an indicator: look it up with check_asset; a user with check_user. Classifying without evidence, or repeating an identical action, is penalised.
+Reply with ONE JSON object only. Actions (fields):
+query_logs (query_alert_id, log_source: {_values(LogSource)})
+enrich_indicator (query_alert_id, indicator, indicator_type: {_values(IndicatorType)})
+check_user (username) | check_asset (hostname)
+classify_alert (alert_id, classification: {_CLASSES}, confidence 0-1)
+map_technique (alert_id, technique_id e.g. T1059.001)
+recommend_action (alert_id, response_action: {_values(ResponseActionType)})
+correlate_alerts (alert_id_a, alert_id_b) | submit_investigation
+Example: {{"action_type": "query_logs", "query_alert_id": "ALT-1", "log_source": "auth"}}"""
+
 # Response actions are offered to tier-1 in solo mode only; keep the enum
 # imported so a rename breaks loudly here.
 _ = ResponseActionType
@@ -106,6 +122,8 @@ def _iocs(alert: dict, role: str, limit: int = 3) -> str:
 
 def _alert_done(role: str, inv: dict, tickets_by_alert: dict[str, list[dict]]) -> bool:
     cls = inv.get("classification")
+    if role == "solo":
+        return cls is not None
     if role == "tier1":
         return cls is not None and (cls != "true_positive" or bool(inv.get("escalated")))
     if role == "tier2":
@@ -131,11 +149,16 @@ def _status(inv: dict) -> str:
     return " ".join(parts) or "new"
 
 
-def format_obs_prompt(obs: dict, role: str, step: int | None = None) -> str:
+def format_obs_prompt(obs: dict, role: str, step: int | None = None, evidence: str | None = None) -> str:
     """Render an observation for ``role``.
 
     ``step`` is accepted for backward compatibility but the environment's own
     step counter is used, so training and eval prompts agree.
+
+    ``evidence`` (opt-in, default None) is a rendered block of what the
+    agent's own tool calls returned; see ``llm_agent.EvidenceNotebook``. With
+    the default the prompt is byte-identical to the training prompt.
+    ``role="solo"`` renders solo mode (an alert is done once classified).
     """
     alerts = obs.get("alert_queue") or []
     invs = obs.get("investigations") or {}
@@ -145,11 +168,14 @@ def format_obs_prompt(obs: dict, role: str, step: int | None = None) -> str:
         tickets_by_alert.setdefault(t.get("alert_id"), []).append(t)
 
     env_step = obs.get("step", step if step is not None else 0)
-    lines = [
-        f"role={role} phase={obs.get('current_phase') or 'triage'} step={env_step} "
-        f"phase_steps_left={obs.get('phase_steps_remaining', '?')}",
-        f"Last result: {_last_result(obs)}",
-    ]
+    if role == "solo":
+        header = f"role=solo step={env_step} steps_left={obs.get('investigation_budget', '?')}"
+    else:
+        header = (
+            f"role={role} phase={obs.get('current_phase') or 'triage'} step={env_step} "
+            f"phase_steps_left={obs.get('phase_steps_remaining', '?')}"
+        )
+    lines = [header, f"Last result: {_last_result(obs)}"]
 
     pending, done = [], []
     for a in alerts:
@@ -185,6 +211,8 @@ def format_obs_prompt(obs: dict, role: str, step: int | None = None) -> str:
                 f"- {t.get('ticket_id')} {t.get('kind')} alert={t.get('alert_id')} "
                 f"{'resolved' if t.get('resolved') else 'open'}"
             )
+    if evidence:
+        lines.append(evidence)
     lines.append("Reply with one JSON action.")
     return "\n".join(lines)
 
