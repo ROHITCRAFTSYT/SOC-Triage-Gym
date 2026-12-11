@@ -1,0 +1,154 @@
+[
+  {
+    "pack_id": "hidden-v1",
+    "pack_sha256": "7990ee755491b501db1685618c996385268780a8c6a453342a2adf1f754d0183",
+    "matches_commitment": true,
+    "code_version": "601d779-dirty",
+    "agent": "severity",
+    "tasks": {
+      "insider_threat": {
+        "mean": 0.2736,
+        "n": 6
+      },
+      "lateral_movement": {
+        "mean": 0.1837,
+        "n": 8
+      },
+      "phishing": {
+        "mean": 0.1754,
+        "n": 12
+      },
+      "queue_management": {
+        "mean": 0.3264,
+        "n": 6
+      },
+      "ransomware": {
+        "mean": 0.1378,
+        "n": 12
+      },
+      "team_lateral_team": {
+        "mean": 0.001,
+        "n": 6
+      },
+      "team_phishing_escalation": {
+        "mean": 0.001,
+        "n": 8
+      }
+    },
+    "overall": 0.157
+  },
+  {
+    "pack_id": "hidden-v1",
+    "pack_sha256": "7990ee755491b501db1685618c996385268780a8c6a453342a2adf1f754d0183",
+    "matches_commitment": true,
+    "code_version": "601d779-dirty",
+    "agent": "keyword",
+    "tasks": {
+      "insider_threat": {
+        "mean": 0.1657,
+        "n": 6
+      },
+      "lateral_movement": {
+        "mean": 0.1477,
+        "n": 8
+      },
+      "phishing": {
+        "mean": 0.0758,
+        "n": 12
+      },
+      "queue_management": {
+        "mean": 0.2529,
+        "n": 6
+      },
+      "ransomware": {
+        "mean": 0.1876,
+        "n": 12
+      },
+      "team_lateral_team": {
+        "mean": 0.001,
+        "n": 6
+      },
+      "team_phishing_escalation": {
+        "mean": 0.2131,
+        "n": 8
+      }
+    },
+    "overall": 0.1491
+  },
+  {
+    "pack_id": "hidden-v1",
+    "pack_sha256": "7990ee755491b501db1685618c996385268780a8c6a453342a2adf1f754d0183",
+    "matches_commitment": true,
+    "code_version": "601d779-dirty",
+    "agent": "evidence",
+    "tasks": {
+      "insider_threat": {
+        "mean": 0.3833,
+        "n": 6
+      },
+      "lateral_movement": {
+        "mean": 0.392,
+        "n": 8
+      },
+      "phishing": {
+        "mean": 0.5125,
+        "n": 12
+      },
+      "queue_management": {
+        "mean": 0.4075,
+        "n": 6
+      },
+      "ransomware": {
+        "mean": 0.6875,
+        "n": 12
+      },
+      "team_lateral_team": {
+        "mean": 0.6082,
+        "n": 6
+      },
+      "team_phishing_escalation": {
+        "mean": 0.9845,
+        "n": 8
+      }
+    },
+    "overall": 0.5679
+  },
+  {
+    "pack_id": "hidden-v1",
+    "pack_sha256": "7990ee755491b501db1685618c996385268780a8c6a453342a2adf1f754d0183",
+    "matches_commitment": true,
+    "code_version": "601d779-dirty",
+    "agent": "oracle",
+    "tasks": {
+      "insider_threat": {
+        "mean": 0.8235,
+        "n": 6
+      },
+      "lateral_movement": {
+        "mean": 0.7597,
+        "n": 8
+      },
+      "phishing": {
+        "mean": 0.999,
+        "n": 12
+      },
+      "queue_management": {
+        "mean": 0.8289,
+        "n": 6
+      },
+      "ransomware": {
+        "mean": 0.999,
+        "n": 12
+      },
+      "team_lateral_team": {
+        "mean": 0.996,
+        "n": 6
+      },
+      "team_phishing_escalation": {
+        "mean": 0.999,
+        "n": 8
+      }
+    },
+    "overall": 0.915
+  }
+]

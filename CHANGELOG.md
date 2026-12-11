@@ -6,6 +6,17 @@ loosely follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added (hidden test set)
+- `hidden_eval/`: private, versioned hidden packs (secret HMAC-derived seeds,
+  private dialects that rename and rephrase without changing meaning, and a
+  canary in every episode), a scorer that never gives submitted agents the
+  config and releases only per-task means, and `init`, `check`, `digest` and
+  `score` commands. `hidden-v1` (58 episodes, rebuilt tasks only) is
+  committed by digest in `hidden_eval/commitments.json`; the pack itself is
+  stored outside the repo in a private dataset. See `docs/HIDDEN_TEST_SET.md`.
+- `SOCEnvironment.reset(..., config=...)`: Python-only, so a prebuilt
+  scenario can be played. The HTTP API and wire schemas are unchanged.
+
 ### Changed (scoring on the seven rebuilt tasks)
 - A quarter of the task score is now a process score: for each alert, which
   decisive evidence (deciding log sources, intel on its indicators, its user or
