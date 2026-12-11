@@ -11,10 +11,13 @@ import pytest
 
 from models import SOCAction
 from server.environment import SOCEnvironment
-from train_grpo import oracle_action
+from tests._privileged import attack_seeds, privileged_team_policy
 from training.evaluation import diagnose_text_policy, run_text_policy_episode
 
-SEEDS = [100, 101, 102]
+# Seeds whose email alert is a real attack (Tier-1 must escalate), so every
+# episode exercises the full triage -> response -> oversight path.
+SEEDS = attack_seeds("team_phishing_escalation", 3)
+oracle_action = privileged_team_policy("team_phishing_escalation", SEEDS)
 
 
 def _first_alert(obs):
@@ -81,12 +84,12 @@ def test_zero_work_phase_complete_is_penalised_at_the_step():
     """Regression: the -0.10 penalty went only into the running total, so the
     step reward a per-step trainer sees was +0.001, a do-nothing attractor."""
     env = SOCEnvironment()
-    env.reset("team_phishing_escalation", seed=100, mode="team")
+    env.reset("team_phishing_escalation", seed=SEEDS[0], mode="team")
     obs = env.step(SOCAction(action_type="phase_complete", role="tier1"))
     assert obs.done
     assert obs.reward < 0
     noop_env = SOCEnvironment()
-    noop_env.reset("team_phishing_escalation", seed=100, mode="team")
+    noop_env.reset("team_phishing_escalation", seed=SEEDS[0], mode="team")
     assert obs.reward < noop_env.step(SOCAction(action_type="noop", role="tier1")).reward
     assert env._cumulative_reward == pytest.approx(obs.reward)
 

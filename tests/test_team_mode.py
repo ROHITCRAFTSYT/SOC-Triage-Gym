@@ -16,6 +16,7 @@ from models import (
     SOCAction,
     TicketKind,
 )
+from scenarios import SCENARIO_REGISTRY
 from server.environment import SOCEnvironment
 
 # ---------------------------------------------------------------------------
@@ -662,7 +663,11 @@ def test_api_team_lateral_team_reset(app_client):
     assert resp.status_code == 200
     data = resp.json()
     assert data["episode_mode"] == "team"
-    assert len(data["alert_queue"]) == 8  # 5 TP + 3 FP
+    assert data["alert_queue"], "team reset returned an empty queue"
+
+    seeded = app_client.post("/reset", json={"task_id": "team_lateral_team", "seed": 42, "mode": "team"}).json()
+    expected = SCENARIO_REGISTRY["team_lateral_team"](seed=42).generate()
+    assert {a["alert_id"] for a in seeded["alert_queue"]} == {a.alert_id for a in expected.alerts}
 
 
 # ---------------------------------------------------------------------------

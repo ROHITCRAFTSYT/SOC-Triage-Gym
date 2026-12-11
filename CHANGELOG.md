@@ -6,6 +6,36 @@ loosely follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed (scenarios — scores on these tasks are not comparable with earlier runs)
+- Label leaks removed from `phishing`, `ransomware`, `lateral_movement`,
+  `queue_management`, `insider_threat`, `team_phishing_escalation` and
+  `team_lateral_team`. Their scenarios now come from a detection-rule catalog
+  (`scenarios/catalog/`): every rule has a malicious and a benign twin with the
+  same card, severity is noisy and independent of the label, titles are the
+  rule name, and the deciding evidence is in raw logs, intel, user and asset
+  records. Before and after numbers are in `docs/LEAKAGE.md`.
+- Seeds now change the attack path, alert mix, timing and benign noise. Before,
+  five seeds gave one alert set on five of the nine tasks.
+- `cloud_compromise` and `apt_campaign` are unchanged byte for byte (held out
+  for an external evaluation). `apt_campaign` now reads from frozen copies of
+  the original generators in `scenarios/v1/`.
+- Team grading treats benign true positives like false positives (classify
+  correctly, do not contain). Single-alert technique credit and the
+  missed-attack penalty on queue tasks no longer give credit for no work.
+
+### Added
+- `shortcuts.py`: `severity` and `keyword` card-only probe agents and a learned
+  card probe; `python shortcuts.py --seeds 100-119` prints a leakage report.
+- `tests/test_shortcuts.py` fails if a probe scores over 0.60 of the oracle, if
+  a card-only classifier beats the majority class by more than 10 points, or
+  if one constant answer is right on more than 85% of a queue.
+- `team_oracle` baseline (ground truth, all three roles). `benchmark.py` now
+  reports `severity`, `keyword` and `team_oracle` too.
+- `tests/test_frozen_contract.py` pins the action/observation schemas, routes,
+  and the frozen tasks' scenarios and scores.
+- `test_scenarios_are_identical_across_processes`: a seed must give the same
+  scenario under any `PYTHONHASHSEED`.
+
 ### Fixed (reward/grading — affects comparability with earlier runs)
 - `ransomware` and `cloud_compromise` had no grader: every episode scored 0
   ("No grader registered"). Both now use the single-alert grader.

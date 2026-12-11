@@ -162,24 +162,5 @@ class QueueManagementGrader(BaseGrader):
         investigations: dict[str, InvestigationState],
         gt,
     ) -> float:
-        """
-        Compute missed TP penalty.
-        Start at 1.0, subtract 0.2 per missed TRUE_POSITIVE (not BTP).
-        BTP misses cost 0.1 each. Score floor is 0.0.
-        """
-        positive_classes = {AlertClassification.TRUE_POSITIVE, AlertClassification.BENIGN_TRUE_POSITIVE}
-        score = 1.0
-
-        for alert_id in gt.true_positive_ids:
-            inv = investigations.get(alert_id)
-            classified = inv.classification if inv else None
-            if classified not in positive_classes:
-                score -= 0.2  # -0.2 per missed TP (5 TPs → can zero out this component)
-
-        for alert_id in gt.benign_tp_ids:
-            inv = investigations.get(alert_id)
-            classified = inv.classification if inv else None
-            if classified not in positive_classes:
-                score -= 0.1  # -0.1 per missed BTP
-
-        return max(0.0, score)
+        """Weighted share of true positives (1.0 each) and benign TPs (0.5 each) caught."""
+        return self._positive_coverage(investigations, gt)
