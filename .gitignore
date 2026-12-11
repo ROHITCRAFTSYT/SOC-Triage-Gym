@@ -31,3 +31,8 @@ htmlcov/
 
 # Local third-party tool artifacts (not part of the project)
 .freebuff/
+
+# Hidden test set packs must never be committed (see docs/HIDDEN_TEST_SET.md).
+hidden-pack*/
+hidden_packs/
+*.hidden-pack/

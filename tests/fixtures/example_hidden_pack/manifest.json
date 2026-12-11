@@ -1,0 +1,8 @@
+{
+  "format": "soc-triage-gym-hidden-pack/1",
+  "pack_id": "example-public",
+  "salt": "00000000000000000000000000000000000000000000000000000000000000ff",
+  "canary": "SOC-TRIAGE-GYM EXAMPLE PACK (PUBLIC, NOT A HIDDEN SET)",
+  "tasks": {"phishing": 2, "lateral_movement": 1, "team_phishing_escalation": 1},
+  "dialects": ["dialects/example.json"]
+}

@@ -330,6 +330,10 @@ Scores on the seven rebuilt tasks are not comparable with releases before the la
 
 To add your agent, implement `reset(task_id, seed, mode, config)` and `act(obs) -> action dict` (see [`baselines.py`](baselines.py)), register it in `AGENTS`, and run `python benchmark.py --agents yours,evidence,oracle`.
 
+### Hidden test set
+
+The table above uses public seeds. For a score nobody could have trained on, agents are also run on a private, versioned hidden set: secret seeds plus a private "dialect" (naming, detector and vendor names, log formats), with a published digest and canary. Reference means on `hidden-v1`, rebuilt tasks only: `severity` 0.157, `keyword` 0.149, `evidence` 0.568, `oracle` 0.915. How it works and how to submit: [docs/HIDDEN_TEST_SET.md](docs/HIDDEN_TEST_SET.md).
+
 ---
 
 ## Training results
