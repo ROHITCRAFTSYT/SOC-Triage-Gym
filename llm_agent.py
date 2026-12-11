@@ -253,12 +253,14 @@ class LLMAgent:
         self.usage = Usage()
         self._notebook = EvidenceNotebook()
         self._last: dict[str, Any] | None = None
+        self._rejected: str | None = None
         self._mode = "tier1_solo"
 
     # The config is accepted for interface compatibility and never read.
     def reset(self, task_id: str, seed: int, mode: str, config: ScenarioConfig | None) -> None:
         self._notebook = EvidenceNotebook()
         self._last = None
+        self._rejected = None
         self._mode = mode
 
     def act(self, obs: dict[str, Any]) -> dict[str, Any]:
@@ -268,6 +270,10 @@ class LLMAgent:
         invs = obs.get("investigations") or {}
         done = {aid for aid, inv in invs.items() if inv.get("classification")}
         prompt = format_obs_prompt(obs, role, evidence=self._notebook.render(done))
+        if self._rejected:
+            # What the HTTP API would have answered (422), so the model can correct itself.
+            prompt = f"Your previous action was rejected and not executed: {self._rejected}\n{prompt}"
+            self._rejected = None
         messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
         started = time.monotonic()
         try:
@@ -291,12 +297,14 @@ class LLMAgent:
         try:
             SOCAction.model_validate(action)
         except ValidationError as exc:
-            # The HTTP API would answer 422; in-process the step is spent on a noop.
+            # The HTTP API would answer 422; in-process the step is spent on a
+            # noop and the error is shown in the next prompt.
             self.usage.invalid_actions += 1
+            err = exc.errors()[0]
+            where = ".".join(str(x) for x in err.get("loc", ()))
+            self._rejected = f"{action.get('action_type')}: {where} {err.get('msg', '')}"[:200]
             if len(self.usage.invalid_examples) < MAX_INVALID_EXAMPLES:
-                err = exc.errors()[0]
-                where = ".".join(str(x) for x in err.get("loc", ()))
-                self.usage.invalid_examples.append(f"{action.get('action_type')}: {where} {err.get('msg', '')}"[:160])
+                self.usage.invalid_examples.append(self._rejected)
             action = {"action_type": "noop"} if role == "solo" else {"action_type": "noop", "role": role}
         self._last = action
         return action

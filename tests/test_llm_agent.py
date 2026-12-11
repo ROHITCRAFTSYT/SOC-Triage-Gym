@@ -237,3 +237,14 @@ def test_invalid_action_is_a_wasted_step_not_a_crash():
     agent = LLMAgent("ollama:x", chat_fn=_scripted([bad]))
     result = run_episode(agent, "phishing", 42)
     assert agent.usage.invalid_actions == 1 and result.submitted
+
+
+def test_rejected_action_is_explained_in_the_next_prompt():
+    bad = (
+        '{"action_type": "enrich_indicator", "indicator": "WS-1", "indicator_type": "hostname", "query_alert_id": "x"}'
+    )
+    fake = _scripted([bad, '{"action_type": "noop"}'])
+    run_episode(LLMAgent("ollama:x", chat_fn=fake), "phishing", 42)
+    second = fake.prompts[1][1]["content"]
+    assert second.startswith("Your previous action was rejected") and "indicator_type" in second
+    assert not fake.prompts[2][1]["content"].startswith("Your previous action was rejected")
