@@ -65,10 +65,12 @@ Custom curricula are plain data:
 ```python
 from training.curriculum import CurriculumScheduler, CurriculumStage
 
-scheduler = CurriculumScheduler(stages=[
-    CurriculumStage("warmup", ["team_phishing_escalation"], promotion_threshold=0.03),
-    CurriculumStage("full",   ["team_lateral_team"],        promotion_threshold=0.10),
-])
+scheduler = CurriculumScheduler(
+    stages=[
+        CurriculumStage("warmup", ["team_phishing_escalation"], promotion_threshold=0.03),
+        CurriculumStage("full", ["team_lateral_team"], promotion_threshold=0.10),
+    ]
+)
 ```
 
 ### 2. Parallel reward scoring (`--parallel-rewards N`)
@@ -108,6 +110,7 @@ Analyze a run in three lines:
 
 ```python
 import json
+
 events = [json.loads(l) for l in open("runs/<id>/metrics.jsonl")]
 rewards = [e["mean_reward"] for e in events if e["event"] == "reward_batch"]
 ```
