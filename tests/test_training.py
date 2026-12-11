@@ -252,22 +252,27 @@ class TestRewardScoring:
 
 class TestEvaluation:
     def test_oracle_policy_scores_high(self, env_client):
-        from train_grpo import oracle_action
+        from tests._privileged import attack_seeds, privileged_team_policy
 
+        seeds = attack_seeds("team_phishing_escalation", 2)
+        oracle_action = privileged_team_policy("team_phishing_escalation", seeds)
         report = evaluate_policy(
             env_client,
             "tier1",
             policy_fn=oracle_action,
             oracle_fn=oracle_action,
             tasks=["team_phishing_escalation"],
-            seeds=[100, 101],
+            seeds=seeds,
         )
         assert report["n_episodes"] == 2
         assert report["mean_score"] > 0.5  # oracle is near-ceiling
         assert "team_phishing_escalation" in report["per_task"]
 
     def test_noop_policy_scores_low(self, env_client):
-        from train_grpo import oracle_action
+        from tests._privileged import attack_seeds, privileged_team_policy
+
+        seed = attack_seeds("team_phishing_escalation", 1)[0]
+        oracle_action = privileged_team_policy("team_phishing_escalation", [seed])
 
         def noop_policy(obs):
             return {"action_type": "noop", "role": "tier1"}
@@ -278,7 +283,7 @@ class TestEvaluation:
             policy_fn=noop_policy,
             oracle_fn=oracle_action,
             tasks=["team_phishing_escalation"],
-            seeds=[100],
+            seeds=[seed],
             max_steps=40,
         )
         oracle_report = evaluate_policy(
@@ -287,7 +292,7 @@ class TestEvaluation:
             policy_fn=oracle_action,
             oracle_fn=oracle_action,
             tasks=["team_phishing_escalation"],
-            seeds=[100],
+            seeds=[seed],
         )
         assert report["mean_score"] < oracle_report["mean_score"]
 
