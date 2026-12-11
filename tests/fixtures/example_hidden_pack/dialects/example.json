@@ -1,0 +1,12 @@
+{
+  "name": "example-public",
+  "email_domain": "example.org",
+  "user_scheme": "last_first_initial",
+  "host_scheme": "{site}-{kind}{num:04d}",
+  "site": "EX",
+  "host_kinds": {"WS": "PC"},
+  "titles": {"Burst of Failed Sign-ins": "Many failed logons"},
+  "rule_ids": {"AUTH_FAILED_BURST": "EX-0001"},
+  "source_systems": {"Identity Provider": "Example IdP"},
+  "text": [["EventID=4625", "event_id=4625"]]
+}
