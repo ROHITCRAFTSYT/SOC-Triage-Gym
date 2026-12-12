@@ -14,8 +14,8 @@ anyio>=4.16.0
 starlette>=1.10.0
 openai>=1.0.0
 openenv-core>=0.2.0
-# cryptography >=50.0.2 fixes buffer overflow on non-contiguous buffers (Moderate)
-cryptography>=50.0.2
+# cryptography >=51.0.1 fixes buffer overflow on non-contiguous buffers (Moderate)
+cryptography>=51.0.1
 # fastmcp >=3.2.0 fixes SSRF & Path Traversal (Critical), OAuth Confused Deputy (High),
 # and Command Injection via Gemini CLI (Moderate); >=3.4.10 fixes post-transform
 # component authorization being skipped on direct calls (Moderate). Capped below 5:
@@ -44,8 +44,8 @@ urllib3>=2.8.0
 # fsspec ReferenceFileSystem template injection leading to RCE (High)
 fsspec>=2026.9.0
 # filelock ReadWriteLock symlink/journal planting (High)
-filelock>=4.2.12
+filelock>=4.3.3
 # brotli decoder out-of-bounds write (Critical)
 brotli>=1.2.1
 # opentelemetry-api unbounded tracestate parsing (Moderate)
-opentelemetry-api>=1.45.2
+opentelemetry-api>=1.46.1
