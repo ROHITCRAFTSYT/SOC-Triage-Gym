@@ -114,7 +114,7 @@ class TestLateralMovementGrader:
     """Tests for LateralMovementGrader (Task 2)."""
 
     def test_lateral_movement_all_tp_classified(self, lateral_movement_config):
-        """Correctly classify all 5 alerts as TP -> high classification component."""
+        """Correctly classifying every alert scores well; calling them all TP does not."""
         grader = LateralMovementGrader()
         config = lateral_movement_config
         gt = config.ground_truth
@@ -122,7 +122,7 @@ class TestLateralMovementGrader:
         investigations = {}
         for alert in config.alerts:
             inv = InvestigationState(alert_id=alert.alert_id)
-            inv.classification = AlertClassification.TRUE_POSITIVE
+            inv.classification = gt.alert_classifications[alert.alert_id]
             investigations[alert.alert_id] = inv
 
         score = grader.grade(config, investigations, steps_used=10, max_steps=30)
@@ -131,7 +131,12 @@ class TestLateralMovementGrader:
         # Efficiency at 10/30 ~= 0.33 ratio -> 1.0 efficiency * 0.10 = 0.10
         # Other components may be 0 since we didn't map techniques/response
         # But classification + efficiency should be at least 0.30 + 0.10 = 0.40
-        assert score >= 0.35, f"All correct TP classification should give decent score, got {score}"
+        assert score >= 0.35, f"Correct classification of every alert should give decent score, got {score}"
+
+        # Calling every alert an attack must not: the queue now holds benign look-alikes.
+        for inv in investigations.values():
+            inv.classification = AlertClassification.TRUE_POSITIVE
+        assert grader.grade(config, investigations, steps_used=10, max_steps=30) < score
 
     def test_lateral_movement_chain_reconstruction(self, lateral_movement_config):
         """Correlating all adjacent kill chain pairs should give chain_score = 1.0."""

@@ -230,3 +230,30 @@ class BaseGrader(ABC):
     def _clamp(self, value: float) -> float:
         """Clamp a score to strictly (0.0, 1.0) — exclusive, as required by OpenEnv validator."""
         return max(0.001, min(0.999, value))
+
+    @staticmethod
+    def _positive_coverage(
+        investigations: dict[str, InvestigationState],
+        gt,
+        tp_weight: float = 1.0,
+        btp_weight: float = 0.5,
+    ) -> float:
+        """Weighted share of real positives the agent called positive (TP or BTP).
+
+        Normalised by what the queue contains, so an empty submission scores
+        0.0 however many positives there are. (The previous "start at 1.0 and
+        subtract a fixed amount per miss" scheme left free credit whenever a
+        queue held fewer positives than the penalties assumed.)
+        """
+        positive = {AlertClassification.TRUE_POSITIVE, AlertClassification.BENIGN_TRUE_POSITIVE}
+        weights = {aid: tp_weight for aid in gt.true_positive_ids}
+        weights.update({aid: btp_weight for aid in gt.benign_tp_ids})
+        total = sum(weights.values())
+        if total == 0:
+            return 1.0 if investigations and any(inv.classification for inv in investigations.values()) else 0.0
+        caught = sum(
+            w
+            for aid, w in weights.items()
+            if (inv := investigations.get(aid)) is not None and inv.classification in positive
+        )
+        return caught / total

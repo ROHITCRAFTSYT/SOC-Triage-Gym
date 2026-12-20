@@ -13,6 +13,7 @@ import re
 import pytest
 
 from models import AlertClassification, IndicatorType, LogSource, SOCAction
+from scenarios import SCENARIO_REGISTRY
 from server.environment import _MANAGER_ACTIONS, _TIER1_ACTIONS, _TIER2_ACTIONS, SOCEnvironment
 from train_grpo import oracle_action
 from training.prompts import (
@@ -23,6 +24,7 @@ from training.prompts import (
 )
 
 ROLE_ACTIONS = {"tier1": _TIER1_ACTIONS, "tier2": _TIER2_ACTIONS, "manager": _MANAGER_ACTIONS}
+ENRICHABLE = {m.value for m in IndicatorType}
 ALL_ACTION_NAMES = {a.value for actions in ROLE_ACTIONS.values() for a in actions}
 
 
@@ -72,13 +74,17 @@ def test_tier1_prompt_does_not_offer_submit():
 
 
 def test_prompt_shows_progress_and_feedback():
-    env, obs = _team_obs("team_phishing_escalation")
+    from tests._privileged import attack_seeds
+
+    # An attack seed: a true positive stays pending (it still needs escalating),
+    # so its row keeps showing the per-alert progress counters.
+    env, obs = _team_obs("team_phishing_escalation", seed=attack_seeds("team_phishing_escalation", 1)[0])
     alert = obs["alert_queue"][0]
     before = format_obs_prompt(obs, "tier1")
     assert "new" in before and "1 need action" in before
 
-    ip = alert["indicators"]["ip"][0]
-    env.step(SOCAction(action_type="enrich_indicator", indicator=ip, indicator_type="ip", role="tier1"))
+    kind, values = next((k, v) for k, v in alert["indicators"].items() if k in ENRICHABLE and v)
+    env.step(SOCAction(action_type="enrich_indicator", indicator=values[0], indicator_type=kind, role="tier1"))
     truth = env._config.ground_truth.alert_classifications[alert["alert_id"]]
     obs = env.step(
         SOCAction(
@@ -86,7 +92,8 @@ def test_prompt_shows_progress_and_feedback():
         )
     ).model_dump(mode="json")
     after = format_obs_prompt(obs, "tier1")
-    assert f"class={truth.value}" in after
+    # A pending alert shows class=<label>; a finished one is listed under Done.
+    assert f"class={truth.value}" in after or f"{alert['alert_id']}={truth.value}" in after
     assert "enriched=1" in after
     assert "Last result: Classified" in after
     assert "[Blended reward" not in after, "internal reward breakdown should be stripped"
@@ -135,11 +142,16 @@ def test_step_comes_from_the_environment_not_the_caller():
 
 
 def test_pending_alerts_are_capped_and_overflow_is_named():
+    from training.prompts import MAX_ALERTS_SHOWN
+
     _, obs = _team_obs("team_lateral_team")
+    n = len(obs["alert_queue"])
+    assert n > MAX_ALERTS_SHOWN
     prompt = format_obs_prompt(obs, "tier1")
-    assert "8 need action" in prompt
-    assert prompt.count("\n- ALT-") == 5
-    assert "(+3 more pending:" in prompt
+    assert f"{n} need action" in prompt
+    shown = [a["alert_id"] for a in obs["alert_queue"][:MAX_ALERTS_SHOWN]]
+    assert all(f"\n- {aid} " in prompt for aid in shown)
+    assert f"(+{n - MAX_ALERTS_SHOWN} more pending:" in prompt
 
 
 # ---------------------------------------------------------------------------
@@ -235,7 +247,8 @@ def _prompt_only_policy(prompt: str) -> str:
             continue
         aid, severity, status, iocs = m.groups()
         if status == "new":
-            kind, value = (iocs or "ip=").split()[0].split("=", 1)
+            pairs = [p.split("=", 1) for p in (iocs or "").split()]
+            kind, value = next(((k, v) for k, v in pairs if k in ENRICHABLE), ("ip", ""))
             return json.dumps(
                 {"action_type": "enrich_indicator", "query_alert_id": aid, "indicator": value, "indicator_type": kind}
             )
@@ -247,23 +260,35 @@ def _prompt_only_policy(prompt: str) -> str:
     return json.dumps({"action_type": "phase_complete"})
 
 
-@pytest.mark.parametrize(("task", "floor"), [("team_phishing_escalation", 0.95), ("team_lateral_team", 0.75)])
-def test_prompt_alone_is_enough_to_play(test_client, task, floor):
-    """A text-only policy matches the observation-reading heuristic (0.999 / 0.800
-    on the leaderboard). Under the old prompt this was impossible: nothing in it
-    said whether an alert had been classified or escalated."""
+@pytest.mark.parametrize("task", ["team_phishing_escalation", "team_lateral_team"])
+def test_prompt_alone_is_enough_to_run_triage(test_client, task):
+    """The prompt carries enough *status* for a text-only policy to drive the
+    triage loop to completion: every alert enriched, classified, escalated when
+    called an attack, then the phase handed off, with no rejected or repeated
+    actions. Under the old prompt this was impossible: nothing in it said
+    whether an alert had been classified or escalated.
+
+    Whether the policy's *verdicts* are right is not this test's concern: the
+    severity rule it uses is a known shortcut that the leak fix defeats (see
+    ``tests/test_shortcuts.py``).
+    """
+    from tests._privileged import privileged_team_policy
     from training.evaluation import run_text_policy_episode
 
-    eps = [
-        run_text_policy_episode(
+    seeds = range(100, 105)
+    others = privileged_team_policy(task, seeds)
+    for seed in seeds:
+        ep = run_text_policy_episode(
             test_client,
             task,
             seed,
             "tier1",
             lambda obs, step: _prompt_only_policy(format_obs_prompt(obs, "tier1")),
-            oracle_action,
+            others,
         )
-        for seed in range(100, 105)
-    ]
-    assert all(ep["escalated"] for ep in eps)
-    assert sum(ep["score"] for ep in eps) / len(eps) >= floor
+        actions = [r["action_type"] for r in ep["trace"]]
+        n_alerts = sum(a == "classify_alert" for a in actions)
+        assert ep["rejected"] == 0, (seed, ep["trace"][:3])
+        assert n_alerts == len(SCENARIO_REGISTRY[task](seed=seed).generate().alerts), (seed, actions)
+        assert actions[-1] == "phase_complete"
+        assert len(actions) <= 3 * n_alerts + 1, f"policy looped: {actions}"

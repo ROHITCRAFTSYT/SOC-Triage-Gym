@@ -68,7 +68,9 @@ class PhishingGrader(BaseGrader):
         else:
             expected_techniques = gt.expected_techniques.get(alert_id, [])
             if not expected_techniques:
-                technique_score = 1.0
+                # Benign true positives expect no technique; like the FP case,
+                # that credit only counts once the alert has been triaged.
+                technique_score = 1.0 if triaged else 0.0
             elif inv is None or not inv.mapped_techniques:
                 technique_score = 0.0
             else:

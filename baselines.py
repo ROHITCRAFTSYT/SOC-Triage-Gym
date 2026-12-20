@@ -285,11 +285,96 @@ class OracleAgent:
         return self._plan.pop(0)
 
 
+from shortcuts import KeywordAgent, SeverityRuleAgent  # noqa: E402  (shortcuts imports nothing from here)
+
+
+class TeamOracleAgent:
+    """Privileged ground-truth policy for team mode (upper-bound reference).
+
+    Tier-1 classifies every alert with its true label and escalates exactly
+    the required escalations; Tier-2 applies the required containment to each
+    escalated alert and closes it; the Manager reviews every ticket, flags the
+    expected inconsistencies, and submits.
+    """
+
+    name = "team_oracle"
+
+    def __init__(self) -> None:
+        self._plans: dict[str, list[dict[str, Any]]] = {}
+
+    def reset(self, task_id: str, seed: int, mode: str, config: ScenarioConfig | None) -> None:
+        if config is None:
+            raise ValueError("TeamOracleAgent needs the scenario config (it reads ground truth)")
+        gt = config.ground_truth
+        alerts = {a.alert_id: a for a in config.alerts}
+        tier1: list[dict[str, Any]] = []
+        for aid, label in gt.alert_classifications.items():
+            tier1.append(
+                {"action_type": "classify_alert", "alert_id": aid, "classification": label.value, "confidence": 0.95}
+            )
+        # The team grader needs every true positive contained, so escalate all
+        # of them, required escalations first.
+        tps = [a for a, label in gt.alert_classifications.items() if label == AlertClassification.TRUE_POSITIVE]
+        escalate = list(gt.required_escalations) + [a for a in tps if a not in gt.required_escalations]
+        for aid in escalate:
+            tier1.append(
+                {
+                    "action_type": "escalate_to_tier2",
+                    "alert_id": aid,
+                    "escalation_severity": "high",
+                    "justification": "Confirmed by evidence",
+                }
+            )
+        tier2: list[dict[str, Any]] = []
+        for aid in escalate:
+            ind = alerts[aid].indicators
+            for act in gt.required_containments.get(aid, []):
+                step: dict[str, Any] = {"action_type": act, "alert_id": aid}
+                if act == "isolate_host":
+                    step["target_host"] = (ind.get("hostname") or ["unknown-host"])[0]
+                elif act == "disable_user":
+                    step["target_user"] = (ind.get("user") or ["unknown-user"])[0]
+                elif act == "block_ioc":
+                    step["target_ioc"] = (ind.get("ip") or ind.get("domain") or ["0.0.0.0"])[0]
+                tier2.append(step)
+            tier2.append({"action_type": "close_case", "alert_id": aid, "justification": "Contained"})
+        manager: list[dict[str, Any]] = [
+            {"action_type": "flag_inconsistency", "alert_id": aid, "flag_reason": "Chain step not escalated"}
+            for aid in gt.expected_manager_flags
+        ]
+        self._plans = {"tier1": tier1, "tier2": tier2, "manager": manager}
+        self._reviewed: set[str] = set()
+
+    def act(self, obs: dict[str, Any]) -> dict[str, Any]:
+        role = obs.get("current_role") or "tier1"
+        if role == "manager":
+            for ticket in obs.get("tickets") or []:
+                tid = ticket.get("ticket_id")
+                if tid and tid not in self._reviewed:
+                    self._reviewed.add(tid)
+                    return {
+                        "action_type": "review_decision",
+                        "ticket_id": tid,
+                        "alert_id": ticket.get("alert_id"),
+                        "role": role,
+                    }
+        plan = self._plans.get(role, [])
+        if plan:
+            return {**plan.pop(0), "role": role}
+        if role == "manager":
+            return {"action_type": "submit_investigation", "role": role}
+        return {"action_type": "phase_complete", "role": role}
+
+
 AGENTS: dict[str, type] = {
     "submit": SubmitAgent,
     "random": RandomAgent,
     "heuristic": HeuristicAgent,
     "oracle": OracleAgent,
+    # Surface-cue shortcut probes (see shortcuts.py): never investigate.
+    "severity": SeverityRuleAgent,
+    "keyword": KeywordAgent,
+    "team_oracle": TeamOracleAgent,
 }
 
 
@@ -316,6 +401,8 @@ class EpisodeResult:
     cumulative_reward: float
     submitted: bool
     step_rewards: list[float] = field(default_factory=list)
+    # Final alert_id -> classification the agent committed to (label-leak probes).
+    classifications: dict[str, str] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -368,4 +455,9 @@ def run_episode(agent: Agent, task_id: str, seed: int, mode: str | None = None) 
         cumulative_reward=round(float(env._cumulative_reward), 6),
         submitted=submitted,
         step_rewards=step_rewards,
+        classifications={
+            aid: getattr(inv.classification, "value", inv.classification)
+            for aid, inv in env._investigations.items()
+            if inv.classification is not None
+        },
     )

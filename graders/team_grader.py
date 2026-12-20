@@ -26,8 +26,11 @@ def compute_team_metrics(
     gt = config.ground_truth
 
     # ---- TP-containment-rate ----
+    # Only real attacks need containment. Benign true positives (authorised
+    # activity) are scored with the false positives below: the right call is
+    # to recognise them, not to contain them.
     tp_ids = [
-        alert_id for alert_id, cls in gt.alert_classifications.items() if cls != AlertClassification.FALSE_POSITIVE
+        alert_id for alert_id, cls in gt.alert_classifications.items() if cls == AlertClassification.TRUE_POSITIVE
     ]
     if tp_ids:
         tp_contained = 0
@@ -44,13 +47,13 @@ def compute_team_metrics(
         tp_containment_rate = 1.0  # vacuously true — no TPs to miss
 
     # ---- FP-dismissal-rate ----
-    fp_ids = gt.false_positive_ids
+    fp_ids = list(gt.false_positive_ids) + list(gt.benign_tp_ids)
     if fp_ids:
         fp_dismissed = sum(
             1
             for alert_id in fp_ids
             if investigations.get(alert_id, InvestigationState(alert_id=alert_id)).classification
-            == AlertClassification.FALSE_POSITIVE
+            == gt.alert_classifications[alert_id]
         )
         fp_dismissal_rate = fp_dismissed / len(fp_ids)
     else:

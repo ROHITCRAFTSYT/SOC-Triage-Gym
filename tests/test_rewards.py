@@ -38,7 +38,19 @@ def test_empty_submission_earns_nothing(task):
 
 @pytest.mark.parametrize("task", ALL_TASKS)
 def test_heuristic_beats_random(task):
-    assert _mean("heuristic", task) > _mean("random", task) + 0.1
+    """Some reading of the evidence must beat acting at random.
+
+    The margin is 0.1 except on team_lateral_team, where the scripted team
+    policy classifies by severity. That earned 0.80 only while severity leaked
+    the label (docs/LEAKAGE.md); a strict win is the honest bar for it now.
+    """
+    margin = 0.0 if task == "team_lateral_team" else 0.1
+    assert _mean("heuristic", task) > _mean("random", task) + margin
+
+
+@pytest.mark.parametrize("task", TEAM_TASKS)
+def test_team_oracle_bounds_heuristic(task):
+    assert _mean("team_oracle", task) >= max(0.9, _mean("heuristic", task))
 
 
 @pytest.mark.parametrize("task", SOLO_TASKS)
@@ -84,9 +96,11 @@ def test_classifying_without_evidence_is_penalised_regardless_of_label():
 def test_distinct_techniques_are_not_loop_penalised():
     """Regression: the loop signature ignored technique_id, so mapping distinct
     techniques to one alert was treated as a repeated loop."""
-    env, aid = _env("phishing", 42)
-    techniques = env._config.ground_truth.expected_techniques[aid]
-    assert len(techniques) >= 3
+    # Pick the first lateral-movement alert that expects several techniques.
+    env = SOCEnvironment()
+    env.reset("lateral_movement", seed=42)
+    aid, techniques = max(env._config.ground_truth.expected_techniques.items(), key=lambda kv: len(kv[1]))
+    assert len(techniques) >= 2
     for tech in techniques:
         obs = env.step(SOCAction(action_type="map_technique", alert_id=aid, technique_id=tech))
         assert "Loop penalty" not in obs.message, (tech, obs.message)

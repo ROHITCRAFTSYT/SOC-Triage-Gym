@@ -39,10 +39,10 @@ for _stream in (sys.stdout, sys.stderr):
         pass
 
 TASKS: tuple[str, ...] = SOLO_TASKS + TEAM_TASKS
-DEFAULT_AGENTS: tuple[str, ...] = ("submit", "random", "heuristic", "oracle")
+DEFAULT_AGENTS: tuple[str, ...] = ("submit", "random", "severity", "keyword", "heuristic", "oracle", "team_oracle")
 DEFAULT_SEEDS: tuple[int, ...] = (42, 123, 256, 789, 1024)
 # The oracle reads ground truth and only plays solo mode.
-_UNSUPPORTED = {("oracle", t) for t in TEAM_TASKS}
+_UNSUPPORTED = {("oracle", t) for t in TEAM_TASKS} | {("team_oracle", t) for t in SOLO_TASKS}
 
 
 def run_benchmark(

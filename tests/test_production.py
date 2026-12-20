@@ -22,7 +22,10 @@ class TestSessions:
         )
         assert r1.status_code == 200 and r2.status_code == 200
         assert len(r1.json()["alert_queue"]) == 1
-        assert len(r2.json()["alert_queue"]) == 20
+        from scenarios import SCENARIO_REGISTRY
+
+        expected = len(SCENARIO_REGISTRY["queue_management"](seed=2).generate().alerts)
+        assert len(r2.json()["alert_queue"]) == expected
 
         s1 = test_client.get("/state", headers={"X-Session-ID": "alice"}).json()
         s2 = test_client.get("/state", headers={"X-Session-ID": "bob"}).json()

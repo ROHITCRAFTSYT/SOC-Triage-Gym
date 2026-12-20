@@ -334,6 +334,62 @@ TECHNIQUES: dict[str, dict[str, str]] = {
         "description": "Adversaries may attempt to exfiltrate data over a USB connected physical device.",
         "parent": "T1052",
     },
+    # Added for the detection-rule catalog (scenarios/catalog). Real ATT&CK IDs.
+    "T1021.006": {
+        "name": "Windows Remote Management",
+        "tactic": "lateral-movement",
+        "description": "Adversaries may use WinRM to interact with remote systems as a valid user.",
+        "parent": "T1021",
+    },
+    "T1039": {
+        "name": "Data from Network Shared Drive",
+        "tactic": "collection",
+        "description": "Adversaries may search network shares on compromised computers to find files of interest.",
+    },
+    "T1087.002": {
+        "name": "Domain Account",
+        "tactic": "discovery",
+        "description": "Adversaries may attempt to get a listing of domain accounts.",
+        "parent": "T1087",
+    },
+    "T1213": {
+        "name": "Data from Information Repositories",
+        "tactic": "collection",
+        "description": "Adversaries may leverage information repositories to mine valuable information.",
+    },
+    "T1213.002": {
+        "name": "Sharepoint",
+        "tactic": "collection",
+        "description": "Adversaries may leverage the SharePoint repository as a source to mine valuable information.",
+        "parent": "T1213",
+    },
+    "T1564": {
+        "name": "Hide Artifacts",
+        "tactic": "defense-evasion",
+        "description": "Adversaries may attempt to hide artifacts associated with their behaviors to evade detection.",
+    },
+    "T1564.008": {
+        "name": "Email Hiding Rules",
+        "tactic": "defense-evasion",
+        "description": "Adversaries may use email rules to hide inbound emails in a compromised user's mailbox.",
+        "parent": "T1564",
+    },
+    "T1567.002": {
+        "name": "Exfiltration to Cloud Storage",
+        "tactic": "exfiltration",
+        "description": "Adversaries may exfiltrate data to a cloud storage service rather than over their primary C2 channel.",
+        "parent": "T1567",
+    },
+    "T1573": {
+        "name": "Encrypted Channel",
+        "tactic": "command-and-control",
+        "description": "Adversaries may employ an encryption algorithm to conceal command and control traffic.",
+    },
+    "T1621": {
+        "name": "Multi-Factor Authentication Request Generation",
+        "tactic": "credential-access",
+        "description": "Adversaries may flood users with MFA push requests until one is accepted.",
+    },
 }
 
 # Tactic ordering for kill chain display

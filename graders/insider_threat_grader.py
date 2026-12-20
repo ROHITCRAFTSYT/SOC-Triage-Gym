@@ -151,29 +151,8 @@ class InsiderThreatGrader(BaseGrader):
         investigations: dict[str, InvestigationState],
         gt,
     ) -> float:
-        """
-        Compute missed TP penalty.
-        Start at 1.0, subtract per missed TP.
-        9 TPs total: each missed costs ~0.11.
-        BTP misses cost 0.05 each (5 BTPs).
-        Score floor is 0.0.
-        """
-        positive_classes = {AlertClassification.TRUE_POSITIVE, AlertClassification.BENIGN_TRUE_POSITIVE}
-        score = 1.0
-
-        for alert_id in gt.true_positive_ids:
-            inv = investigations.get(alert_id)
-            classified = inv.classification if inv else None
-            if classified not in positive_classes:
-                score -= 0.11  # ~0.11 per missed TP (9 TPs -> can zero out)
-
-        for alert_id in gt.benign_tp_ids:
-            inv = investigations.get(alert_id)
-            classified = inv.classification if inv else None
-            if classified not in positive_classes:
-                score -= 0.05  # 0.05 per missed BTP (5 BTPs)
-
-        return max(0.0, score)
+        """Weighted share of true positives (1.0 each) and benign TPs (0.5 each) caught."""
+        return self._positive_coverage(investigations, gt)
 
     def _response_quality_score(
         self,
