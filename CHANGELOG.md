@@ -6,6 +6,23 @@ loosely follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed (scoring on the seven rebuilt tasks)
+- A quarter of the task score is now a process score: for each alert, which
+  decisive evidence (deciding log sources, intel on its indicators, its user or
+  host, a chain correlation) was checked before its final verdict, and whether
+  a changed verdict was backed by new evidence (`graders/process.py`,
+  `docs/PROCESS_SCORING.md`). `cloud_compromise` and `apt_campaign` are not
+  process-scored and are unchanged.
+- The classify result on those tasks no longer says `[Correct]` or
+  `[Check your evidence]`; a text-only agent could read the label from it.
+- The `oracle` checks each alert's deciding evidence before classifying on the
+  rebuilt tasks (original plan on frozen tasks); `team_oracle` likewise.
+
+### Added
+- `evidence` baseline (`evidence_baseline.py`): investigates, then decides from
+  the evidence alone. A test inverts every label and checks its actions do not
+  change. It is in the benchmark and README leaderboard.
+
 ### Changed (scenarios — scores on these tasks are not comparable with earlier runs)
 - Label leaks removed from `phishing`, `ransomware`, `lateral_movement`,
   `queue_management`, `insider_threat`, `team_phishing_escalation` and

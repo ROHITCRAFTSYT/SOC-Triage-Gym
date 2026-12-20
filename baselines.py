@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from baseline_agent import HeuristicBaselineAgent
+from graders.process import PROCESS_SCORED_TASKS
 from models import (
     ActionType,
     AlertClassification,
@@ -227,6 +228,36 @@ class HeuristicAgent:
         return self._solo.next_action(obs)
 
 
+def _evidence_first(
+    config: ScenarioConfig,
+    classify: list[dict[str, Any]],
+    correlate: list[dict[str, Any]],
+    extras: list[dict[str, Any]],
+    budget: int,
+) -> list[dict[str, Any]]:
+    """Correlate chain steps, then per alert query its deciding sources and classify.
+
+    A correlation between two steps of one chain is decisive evidence for
+    both, so it comes first. Each alert then gets as many of its deciding log
+    sources as the step budget leaves room for (at least one in total),
+    followed by its verdict. Technique and response actions come last.
+    """
+    gt = config.ground_truth
+    n = len(classify) or 1
+    correlated = {a for c in correlate for a in (c["alert_id_a"], c["alert_id_b"])}
+    spare = budget - len(classify) - len(correlate) - len(extras)
+    per_alert = max(1, spare // n)
+    plan: list[dict[str, Any]] = list(correlate)
+    for action in classify:
+        aid = action["alert_id"]
+        sources = gt.relevant_log_sources.get(aid, [])
+        wanted = per_alert - (1 if aid in correlated else 0)
+        for src in sources[: max(0, wanted)]:
+            plan.append({"action_type": "query_logs", "log_source": src.value, "query_alert_id": aid})
+        plan.append(action)
+    return plan + extras
+
+
 class OracleAgent:
     """Privileged ground-truth policy: an upper-bound reference, solo mode only.
 
@@ -274,9 +305,14 @@ class OracleAgent:
                 if frozenset((a, b)) not in seen:
                     seen.add(frozenset((a, b)))
                     correlate.append({"action_type": "correlate_alerts", "alert_id_a": a, "alert_id_b": b})
-        self._plan = classify + correlate + techniques + responses + evidence
         # Total steps including the final submit must stay <= 75% of budget.
         self._actions_left = max(0, int(0.75 * config.max_steps) - 1)
+        if task_id in PROCESS_SCORED_TASKS:
+            # These tasks also score whether evidence came before each verdict.
+            self._plan = _evidence_first(config, classify, correlate, techniques + responses, self._actions_left)
+        else:
+            # Frozen tasks keep the original plan (pinned by the eval contract).
+            self._plan = classify + correlate + techniques + responses + evidence
 
     def act(self, obs: dict[str, Any]) -> dict[str, Any]:
         if self._actions_left <= 0 or obs.get("investigation_budget", 0) <= 1 or not self._plan:
@@ -285,7 +321,10 @@ class OracleAgent:
         return self._plan.pop(0)
 
 
+from evidence_baseline import EvidenceAgent  # noqa: E402  (imports nothing from here)
 from shortcuts import KeywordAgent, SeverityRuleAgent  # noqa: E402  (shortcuts imports nothing from here)
+
+_TRIAGE_BUDGET = 38  # tier-1 phase budget (40) minus the hand-off and a spare step
 
 
 class TeamOracleAgent:
@@ -307,15 +346,20 @@ class TeamOracleAgent:
             raise ValueError("TeamOracleAgent needs the scenario config (it reads ground truth)")
         gt = config.ground_truth
         alerts = {a.alert_id: a for a in config.alerts}
-        tier1: list[dict[str, Any]] = []
-        for aid, label in gt.alert_classifications.items():
-            tier1.append(
-                {"action_type": "classify_alert", "alert_id": aid, "classification": label.value, "confidence": 0.95}
-            )
         # The team grader needs every true positive contained, so escalate all
         # of them, required escalations first.
         tps = [a for a, label in gt.alert_classifications.items() if label == AlertClassification.TRUE_POSITIVE]
         escalate = list(gt.required_escalations) + [a for a in tps if a not in gt.required_escalations]
+        # Evidence before each verdict (process scoring), within the triage budget.
+        n = len(gt.alert_classifications)
+        per_alert = 2 if 3 * n + len(escalate) <= _TRIAGE_BUDGET else 1
+        tier1: list[dict[str, Any]] = []
+        for aid, label in gt.alert_classifications.items():
+            for src in gt.relevant_log_sources.get(aid, [])[:per_alert]:
+                tier1.append({"action_type": "query_logs", "log_source": src.value, "query_alert_id": aid})
+            tier1.append(
+                {"action_type": "classify_alert", "alert_id": aid, "classification": label.value, "confidence": 0.95}
+            )
         for aid in escalate:
             tier1.append(
                 {
@@ -375,6 +419,8 @@ AGENTS: dict[str, type] = {
     "severity": SeverityRuleAgent,
     "keyword": KeywordAgent,
     "team_oracle": TeamOracleAgent,
+    # Fair baseline: investigates, then decides from evidence only.
+    "evidence": EvidenceAgent,
 }
 
 
