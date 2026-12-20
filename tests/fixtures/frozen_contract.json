@@ -1,0 +1,247 @@
+{
+  "interface": {
+    "action_schema": "548d4534eeb6c935f7b66ef82c7643dbd573ce60af7ce008576338d852397c58",
+    "observation_schema": "e7ccd76b41a5eaa83ac5b2410160f0d344045d6a692dfd39693ae9523d8efb1c",
+    "routes": [
+      "DELETE /sessions/{session_id}",
+      "GET /",
+      "GET /actors/messages",
+      "GET /api/alerts",
+      "GET /api/alerts/{alert_id}",
+      "GET /api/tasks",
+      "GET /blog.md",
+      "GET /docs",
+      "GET /docs/oauth2-redirect",
+      "GET /episodes",
+      "GET /episodes/{episode_id}/trace",
+      "GET /experts/current",
+      "GET /experts/panel",
+      "GET /health",
+      "GET /inbox/{role}",
+      "GET /logs/{source}",
+      "GET /metadata",
+      "GET /metrics",
+      "GET /openapi.json",
+      "GET /policy/current",
+      "GET /policy/history",
+      "GET /redoc",
+      "GET /reward/config",
+      "GET /schema",
+      "GET /sessions",
+      "GET /state",
+      "GET /tasks",
+      "GET /tasks/{task_id}",
+      "GET /themes/coverage",
+      "GET /threat-intel/domain/{domain:path}",
+      "GET /threat-intel/hash/{file_hash}",
+      "GET /threat-intel/ip/{ip}",
+      "GET /tickets",
+      "GET /tickets/can_disable_user",
+      "GET /ui",
+      "GET /ui/metadata",
+      "GET /ui/schema",
+      "GET /ui/state",
+      "GET /ui/tasks",
+      "GET /ui/themes",
+      "POST /baseline",
+      "POST /experts/rotate",
+      "POST /generate_scenario",
+      "POST /grader",
+      "POST /mcp",
+      "POST /reset",
+      "POST /reward/config",
+      "POST /reward/token_bonus",
+      "POST /step",
+      "POST /tickets/open",
+      "POST /tickets/{ticket_id}/resolve"
+    ]
+  },
+  "policies": {
+    "apt_campaign": {
+      "oracle:1024": {
+        "reward_trace": "484b4083fc215cb3b08cc1bdfcf53600d3e22dea5c2f0aee55c0be488108ff65",
+        "score": 0.8,
+        "steps": 66
+      },
+      "oracle:123": {
+        "reward_trace": "48d026f391bd2ed59acba129996e949c3e1d23e45057844ff41eefc289fca76e",
+        "score": 0.8,
+        "steps": 71
+      },
+      "oracle:256": {
+        "reward_trace": "48d026f391bd2ed59acba129996e949c3e1d23e45057844ff41eefc289fca76e",
+        "score": 0.8,
+        "steps": 71
+      },
+      "oracle:42": {
+        "reward_trace": "48d026f391bd2ed59acba129996e949c3e1d23e45057844ff41eefc289fca76e",
+        "score": 0.8,
+        "steps": 71
+      },
+      "oracle:789": {
+        "reward_trace": "48d026f391bd2ed59acba129996e949c3e1d23e45057844ff41eefc289fca76e",
+        "score": 0.8,
+        "steps": 71
+      },
+      "random:1024": {
+        "reward_trace": "61e8175ab2acea3a063902adc81373eed9c3e6149a05421982d964f991a0e30e",
+        "score": 0.001,
+        "steps": 4
+      },
+      "random:123": {
+        "reward_trace": "a9ccfc404e5006bd03b24c80034a096dc7656c915e3c70b03f015fb0323eabb5",
+        "score": 0.004167,
+        "steps": 2
+      },
+      "random:256": {
+        "reward_trace": "5031883451f37d5f14dbf1e8875d0926b42d96af549bb03c213c35e11e4e4b35",
+        "score": 0.001,
+        "steps": 5
+      },
+      "random:42": {
+        "reward_trace": "f6a9feff1a2d42ffb23cd1316bcbbd733686d438b60ef12d049fc3ff25d11442",
+        "score": 0.001,
+        "steps": 4
+      },
+      "random:789": {
+        "reward_trace": "eac8963ae742f10c140185b7be49083872157e2e4c23762a290345483a9220f4",
+        "score": 0.004167,
+        "steps": 4
+      },
+      "submit:1024": {
+        "reward_trace": "f395ef2f87f08adf432b132344351df7680a2721968613e0a3182803d4ca5867",
+        "score": 0.001,
+        "steps": 1
+      },
+      "submit:123": {
+        "reward_trace": "f395ef2f87f08adf432b132344351df7680a2721968613e0a3182803d4ca5867",
+        "score": 0.001,
+        "steps": 1
+      },
+      "submit:256": {
+        "reward_trace": "f395ef2f87f08adf432b132344351df7680a2721968613e0a3182803d4ca5867",
+        "score": 0.001,
+        "steps": 1
+      },
+      "submit:42": {
+        "reward_trace": "f395ef2f87f08adf432b132344351df7680a2721968613e0a3182803d4ca5867",
+        "score": 0.001,
+        "steps": 1
+      },
+      "submit:789": {
+        "reward_trace": "f395ef2f87f08adf432b132344351df7680a2721968613e0a3182803d4ca5867",
+        "score": 0.001,
+        "steps": 1
+      }
+    },
+    "cloud_compromise": {
+      "oracle:1024": {
+        "reward_trace": "7ae916c3710a7437a658911fa2cf367694292da454f3f23764e1b1acf3804cc4",
+        "score": 0.9,
+        "steps": 11
+      },
+      "oracle:123": {
+        "reward_trace": "66d8c8ed242951f6d48e07a933298e79b0344df02c3fa0eab64018994b8ff8a1",
+        "score": 0.999,
+        "steps": 5
+      },
+      "oracle:256": {
+        "reward_trace": "7ae916c3710a7437a658911fa2cf367694292da454f3f23764e1b1acf3804cc4",
+        "score": 0.9,
+        "steps": 11
+      },
+      "oracle:42": {
+        "reward_trace": "7ae916c3710a7437a658911fa2cf367694292da454f3f23764e1b1acf3804cc4",
+        "score": 0.9,
+        "steps": 11
+      },
+      "oracle:789": {
+        "reward_trace": "66d8c8ed242951f6d48e07a933298e79b0344df02c3fa0eab64018994b8ff8a1",
+        "score": 0.999,
+        "steps": 5
+      },
+      "random:1024": {
+        "reward_trace": "812a8e3b4435804ae4df725e80bf773d9a77285440a635f2c1087c1fd493fc9f",
+        "score": 0.02125,
+        "steps": 13
+      },
+      "random:123": {
+        "reward_trace": "2623642a39996c186548dc206a8224b480d03cc3f5992803a530f3d232773535",
+        "score": 0.8,
+        "steps": 5
+      },
+      "random:256": {
+        "reward_trace": "47e926db74dc1f54f831ac85b3de56c8ab022406a4a9c74fedea590600f5d8f2",
+        "score": 0.3675,
+        "steps": 15
+      },
+      "random:42": {
+        "reward_trace": "d33ab9e8cddd738094a1416cfdac7939a3ee560444ff827f63deadce841c8d2f",
+        "score": 0.001,
+        "steps": 4
+      },
+      "random:789": {
+        "reward_trace": "469fb2343cedff9b78d74464d1f33f2e6f9194e1cab060caf565e80ac4c913bb",
+        "score": 0.001,
+        "steps": 2
+      },
+      "submit:1024": {
+        "reward_trace": "f395ef2f87f08adf432b132344351df7680a2721968613e0a3182803d4ca5867",
+        "score": 0.001,
+        "steps": 1
+      },
+      "submit:123": {
+        "reward_trace": "f395ef2f87f08adf432b132344351df7680a2721968613e0a3182803d4ca5867",
+        "score": 0.001,
+        "steps": 1
+      },
+      "submit:256": {
+        "reward_trace": "f395ef2f87f08adf432b132344351df7680a2721968613e0a3182803d4ca5867",
+        "score": 0.001,
+        "steps": 1
+      },
+      "submit:42": {
+        "reward_trace": "f395ef2f87f08adf432b132344351df7680a2721968613e0a3182803d4ca5867",
+        "score": 0.001,
+        "steps": 1
+      },
+      "submit:789": {
+        "reward_trace": "f395ef2f87f08adf432b132344351df7680a2721968613e0a3182803d4ca5867",
+        "score": 0.001,
+        "steps": 1
+      }
+    }
+  },
+  "scenarios": {
+    "apt_campaign": {
+      "0": "92e324166849208dc742731d2fff52942f5406d5b41faed0fc81486c59b7ad44",
+      "1": "5cda775825fb9a224bd6b01a86122740afde9f361b6273943ceb56f3ef12bd53",
+      "1024": "bb09c249fc74d6611156024dd084f67017bdfd9261ff72e9cca079c446cd7a9b",
+      "123": "e655cec4a57c59fe1ca3bb935ddbee8b974f368e94cccceab4e8797600234608",
+      "2": "9f5c36c6ebe21b826419f590cee290bb1c2db6770e19662398254f0f38f950b3",
+      "256": "be639b3a321993c5a73aca3b342167e0a6ee3257bd57a95fb64c54434e59c929",
+      "3": "39558712aad99aae9d1044f4fa96e25537b2b7546ff336f0d4dfb4f8fdea815d",
+      "42": "39815f23bc17b5730d36f56711cd1fe54480c416ae6e4d38be4400c6e06b35db",
+      "7": "5f92ca13e2475ca86172dcd2cc6ef9bc558c6a5746e3e26cb31ce93b71f2b6a6",
+      "789": "b71c7a7fa0270d7ff459b0e700b3cf2bfedd6a4f6a750d95d68ab62991127afb",
+      "99": "a43fe7c18ff1aca1486756ca054bed218437c777a4e912cdcff3719abea398ef"
+    },
+    "cloud_compromise": {
+      "0": "5fe735084a82bb40aa4ef6e047db35796b170b23adc42e41e83fb8682d193023",
+      "1": "dd89051e1823e1d2ce349dbf71b5ae39377f7bfba4ac6a76dd9764fd93e06475",
+      "1024": "3cd6ec9d208083fdca63b057e5ebc354392af103467ab23c4e912f50679c8667",
+      "123": "9bcb8266ce5563ea08eb3f7c23f09b99aa91defcd20d535a11e652a03620d8a7",
+      "2": "4ae7d7c71911be27d700f01f0705f32d31d36372ceeba291228a2ed0b8338998",
+      "256": "b85e46513b7bebfb82d4de58fd7eaa1b0a7edc65ff2eb915b680f1fd25998a77",
+      "3": "659d3a67aaed8bd7c92de9300e9c1bc4f3e3f5a29283a3e09a76fad533ca06d3",
+      "42": "b86b38c82e5fc3c0fc5e73c229dd137ed7c1a6ab8c30a5816f26983fcdfe45ea",
+      "7": "2e982146fe6180a6a18cf664f1052723f4501468d77509bfea96334268e5c589",
+      "789": "db528050d66ea7a71790116b18c7630f8550a7009c5c8323b61922c999986eab",
+      "99": "876ac89e11cfc0f9b30e992a77123525a7b761040bc90d059e9e2143fe1b888b"
+    }
+  },
+  "task_metadata": {
+    "apt_campaign": "41649c43964a70195ce082169d9d8a9cf36df99a776465c305cdaabf6b4ad18c",
+    "cloud_compromise": "1ccaa92ca389b333ee9990da24271456d477f2618390df19f39e0506ac3a0b20"
+  }
+}

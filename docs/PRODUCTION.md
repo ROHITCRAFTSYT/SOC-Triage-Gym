@@ -52,7 +52,7 @@ from client import SOCTriageClient
 a = SOCTriageClient("http://gym.internal:7860", session_id="trainer-1", api_key="...")
 b = SOCTriageClient("http://gym.internal:7860", session_id="trainer-2", api_key="...")
 a.reset("phishing", seed=1)
-b.reset("apt_campaign", seed=7)   # does not disturb trainer-1
+b.reset("apt_campaign", seed=7)  # does not disturb trainer-1
 ```
 
 Raw HTTP clients set the header directly:
@@ -145,13 +145,15 @@ episode driver:
 from client import SOCTriageClient
 from models import SOCAction
 
+
 def policy(obs):
     return SOCAction(action_type="submit_investigation")
+
 
 with SOCTriageClient("http://gym.internal:7860", session_id="eval-9") as c:
     final, trajectory = c.run_episode(policy, task_id="phishing", seed=42)
     print(final.cumulative_reward, len(trajectory))
-    print(c.episodes()[0])          # audit summary of the run just recorded
+    print(c.episodes()[0])  # audit summary of the run just recorded
 ```
 
 ## CLI

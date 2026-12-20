@@ -234,12 +234,12 @@ from models import SOCAction
 from server.environment import SOCEnvironment
 
 env = SOCEnvironment()
-obs = env.reset("phishing", seed=42)                    # same seed -> same episode
+obs = env.reset("phishing", seed=42)  # same seed -> same episode
 alert = obs.alert_queue[0]
-obs = env.step(SOCAction(action_type="query_logs", log_source="email_gateway",
-                         query_alert_id=alert.alert_id))
-obs = env.step(SOCAction(action_type="classify_alert", alert_id=alert.alert_id,
-                         classification="true_positive", confidence=0.9))
+obs = env.step(SOCAction(action_type="query_logs", log_source="email_gateway", query_alert_id=alert.alert_id))
+obs = env.step(
+    SOCAction(action_type="classify_alert", alert_id=alert.alert_id, classification="true_positive", confidence=0.9)
+)
 obs = env.step(SOCAction(action_type="submit_investigation"))
 print(obs.task_score, env.grade_with_breakdown()[1])
 ```
@@ -610,7 +610,7 @@ CI runs on every push and PR ([.github/workflows/ci.yml](.github/workflows/ci.ym
 
 | Job | Gate |
 |---|---|
-| Lint & format | `ruff check` + `ruff format --check` (ruff 0.15.22, same as pre-commit) |
+| Lint & format | `ruff check` + `ruff format --check` (ruff 0.17.6, pinned identically in pre-commit, CI and the dev extra) |
 | Test | pytest on Python 3.11 / 3.12 / 3.13, coverage ≥ 65%, scenario validation over 8 seeds |
 | Benchmark & determinism | any non-deterministic run fails, and so does a stale `benchmarks/` |
 | Docker | image builds, `HEALTHCHECK` goes healthy, `/reset` + `/step` smoke test, non-root, JSON logs |
