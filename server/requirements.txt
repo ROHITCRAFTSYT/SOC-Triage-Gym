@@ -10,8 +10,8 @@ httpx>=0.28.1
 # anyio >=4.16.0 fixes TLSStream IDNA 2003 host-name encoding enabling certificate
 # spoofing (Critical) and process-pool workers blocking on undrained stderr
 anyio>=4.16.0
-# starlette >=1.11.1 fixes O(n^2) DoS via Range header (High) and multipart DoS (Moderate)
-starlette>=1.11.1
+# starlette >=1.11.2 fixes O(n^2) DoS via Range header (High) and multipart DoS (Moderate)
+starlette>=1.11.2
 openai>=1.0.0
 openenv-core>=0.2.0
 # cryptography >=51.0.1 fixes buffer overflow on non-contiguous buffers (Moderate)
